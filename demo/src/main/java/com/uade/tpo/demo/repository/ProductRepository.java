@@ -18,6 +18,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     // Se usa para no borrar una categoria que todavia tiene productos.
     long countByCategoryId(Long categoryId);
 
+    // Productos publicados de una categoria: si tiene alguno, no se la
+    // puede dar de baja, porque quedarian en la tienda sin categoria visible.
+    long countByCategoryIdAndActiveTrue(Long categoryId);
+
     Page<Product> findBySellerId(Long sellerId, Pageable pageable);
 
     Page<Product> findByPriceBetween(Double minPrice, Double maxPrice, Pageable pageable);

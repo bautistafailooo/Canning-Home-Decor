@@ -12,7 +12,7 @@ import com.uade.tpo.demo.exceptions.CategoryInUseException;
 import com.uade.tpo.demo.exceptions.CategoryNotFoundException;
 
 public interface CategoryService {
-    public Page<Category> getCategories(PageRequest pageRequest);
+    public Page<Category> getCategories(PageRequest pageRequest, boolean includeInactive);
 
     public Optional<Category> getCategoryById(Long categoryId);
 
@@ -22,4 +22,6 @@ public interface CategoryService {
             throws CategoryDuplicateException, CategoryNotFoundException;
 
     public void deleteCategory(Long categoryId) throws CategoryNotFoundException, CategoryInUseException;
+
+    public Category setActive(Long categoryId, boolean active) throws CategoryNotFoundException;
 }

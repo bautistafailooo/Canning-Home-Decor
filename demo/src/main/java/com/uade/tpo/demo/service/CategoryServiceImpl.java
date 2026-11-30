@@ -24,8 +24,11 @@ public class CategoryServiceImpl implements CategoryService {
     @Autowired
     private ProductRepository productRepository;
 
-    public Page<Category> getCategories(PageRequest pageable) {
-        return categoryRepository.findAll(pageable);
+    // El panel (admin) ve todas; la tienda, solo las activas.
+    public Page<Category> getCategories(PageRequest pageable, boolean includeInactive) {
+        if (includeInactive)
+            return categoryRepository.findAll(pageable);
+        return categoryRepository.findByActiveTrue(pageable);
     }
 
     public Optional<Category> getCategoryById(Long categoryId) {
@@ -59,16 +62,23 @@ public class CategoryServiceImpl implements CategoryService {
         return categoryRepository.save(category);
     }
 
-    // Antes borraba derecho. Si la categoria tenia productos, la clave
-    // foranea de product.category_id hacia fallar el DELETE en la base y
-    // salia un 500. Ahora se avisa con un motivo entendible.
+    // Baja logica: la fila queda en la base con active en false, igual
+    // que con los productos. No se puede dar de baja si todavia tiene
+    // productos publicados.
     public void deleteCategory(Long categoryId) throws CategoryNotFoundException, CategoryInUseException {
         if (!categoryRepository.existsById(categoryId))
             throw new CategoryNotFoundException();
 
-        if (productRepository.countByCategoryId(categoryId) > 0)
+        if (productRepository.countByCategoryIdAndActiveTrue(categoryId) > 0)
             throw new CategoryInUseException();
 
-        categoryRepository.deleteById(categoryId);
+        setActive(categoryId, false);
+    }
+
+    public Category setActive(Long categoryId, boolean active) throws CategoryNotFoundException {
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(CategoryNotFoundException::new);
+        category.setActive(active);
+        return categoryRepository.save(category);
     }
 }

@@ -148,9 +148,12 @@ public class CartServiceImpl implements CartService {
         // Se valida el stock de TODO antes de tocar nada, para fallar
         // antes de empezar a descontar.
         for (CartItem item : cart.getItems()) {
-            if (item.getProduct().getStock() < item.getQuantity())
-                throw new InsufficientStockException();
-        }
+    // Un producto dado de baja despues de agregarlo no se puede comprar.
+    if (!item.getProduct().getActive())
+        throw new ProductNotFoundException();
+    if (item.getProduct().getStock() < item.getQuantity())
+        throw new InsufficientStockException();
+}
 
         Order order = new Order();
         order.setUser(user);
